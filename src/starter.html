@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid glass starter</title>
+<style>
+  body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#fff;background:#172331}
+  .stage{position:relative;margin:24px auto;width:min(90%,720px);height:330px;overflow:hidden;border-radius:20px}
+  .stage>canvas,.glass canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .glass{--ink:#111;position:absolute;isolation:isolate;display:grid;place-items:center;width:156px;height:52px;border:0;border-radius:26px;background:none;color:var(--ink);font:700 15px system-ui;box-shadow:0 5px 22px #10151c52}
+  .glass canvas{z-index:-1}
+  .glass:not([data-gpu]){background:#f1f6f3ee;backdrop-filter:blur(12px)}
+  button.glass{cursor:grab;touch-action:none}
+  button.glass:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  header{width:min(90%,720px);margin:36px auto 0}
+  h1,p{margin:0 0 8px}
+</style>
+<header>
+  <h1>Liquid glass</h1>
+  <p>Drag the bottom lens, or focus it and use the arrow keys.</p>
+</header>
+<div class="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="glass" id="fixed"><canvas aria-hidden="true"></canvas><span>Across the seam</span></div>
+  <button class="glass" id="moving" aria-label="Move the lens with the arrow keys"><canvas aria-hidden="true"></canvas><span>Move me</span></button>
+</div>
+<script>
+__ENGINE__
+
+const scene = document.getElementById('scene');
+const stage = document.querySelector('.stage');
+const moving = document.getElementById('moving');
+const panes = [document.getElementById('fixed'), moving].map(element => {
+  const renderer = createGlassRenderer(element.querySelector('canvas'), scene);
+  if (renderer) element.dataset.gpu = '';
+  return { element, renderer, white: true };
+});
+const ctx = scene.getContext('2d', { willReadFrequently: true });
+let x, y = 237, drag, queued = 0;
+const lumaWeights = [.2126, .7152, .0722];
+const linear = value => {
+  const s = value / 255;
+  return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+};
+const startDraw = () => { if (!queued) queued = requestAnimationFrame(draw); };
+
+function draw() {
+  queued = 0;
+  const width = stage.clientWidth, height = stage.clientHeight;
+  if (scene.width !== width || scene.height !== height) {
+    scene.width = width;
+    scene.height = height;
+    ctx.fillStyle = '#efce33';
+    ctx.fillRect(0, 0, width / 2, height);
+    ctx.fillStyle = '#3832d6';
+    ctx.fillRect(width / 2, 0, width / 2, height);
+    ctx.fillStyle = '#ffffff50';
+    for (let col = 0; col < width; col += 22) ctx.fillRect(col, 0, 1, height);
+    for (let row = 0; row < height; row += 22) ctx.fillRect(0, row, width, 1);
+    for (const pane of panes) pane.renderer?.upload();
+  }
+  x = Math.max(8, Math.min(x ?? width / 2 - 78, width - 164));
+  y = Math.max(8, Math.min(y, height - 60));
+  for (const [i, pane] of panes.entries()) {
+    const left = Math.round(i ? x : width / 2 - 78);
+    const top = Math.round(i ? y : 65);
+    pane.element.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+    if (!pane.renderer) continue;
+    const label = pane.element.querySelector('span');
+    const sample = ctx.getImageData(left + label.offsetLeft, top + label.offsetTop, label.offsetWidth, label.offsetHeight);
+    let dark = 0, count = 0;
+    for (let p = 0; p < sample.data.length; p += 16) {
+      const luma = lumaWeights.reduce((sum, weight, c) => sum + weight * linear(sample.data[p + c]), 0);
+      if (luma < .23) dark++;
+      count++;
+    }
+    pane.white = dark / count >= (pane.white ? .31 : .42);
+    pane.element.style.setProperty('--ink', pane.white ? '#fff' : '#111');
+    pane.renderer.draw(left, top, 156, 52, pane.white);
+  }
+}
+
+moving.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  moving.setPointerCapture(event.pointerId);
+  drag = { id:event.pointerId, x:event.clientX - x, y:event.clientY - y };
+});
+moving.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  x = event.clientX - drag.x;
+  y = event.clientY - drag.y;
+  startDraw();
+});
+moving.addEventListener('lostpointercapture', () => { drag = undefined; });
+moving.addEventListener('keydown', event => {
+  const directions = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
+  const direction = directions[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  x += direction[0] * 12;
+  y += direction[1] * 12;
+  startDraw();
+});
+new ResizeObserver(startDraw).observe(stage);
+startDraw();
+</script>
+</html>

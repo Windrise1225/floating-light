@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floating Light — A Liquid Glass Study</title>
+<style>
+  :root{color-scheme:light;--ink:#152624;--paper:#f3f2e9;--pad:clamp(24px,7vw,112px);font-family:system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink)}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  a{color:inherit;text-underline-offset:.26em}
+  a:focus-visible,button:focus-visible{outline:2px solid #2589fb;outline-offset:3px}
+  ::selection{background:#b3e3d7;color:#132c29}
+  .hero{position:relative;min-height:max(600px,100svh);isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:31px var(--pad) 44px;background:#183834;color:white}
+  .hero img,.veil{position:absolute;inset:0;z-index:-1}
+  .veil{background:linear-gradient(180deg,rgba(8,25,23,.69),rgba(8,25,23,.12) 63%,rgba(8,25,23,.62))}
+  .mast,.hero-foot,.section-cap,.credits{display:flex;justify-content:space-between;gap:16px;align-items:center}
+  .mast strong{font-family:Georgia,serif;font-size:23px;letter-spacing:.04em}
+  .mast a,.hero-foot,.section-cap,.credits{font-size:13px;line-height:1.7}
+  .hero-copy{margin:52px 0 20px;max-width:790px}
+  h1,h2,p{margin:0}
+  h1{font:normal clamp(42px,8vw,104px)/1.04 Georgia,serif;letter-spacing:-.04em}
+  .hero-copy p{margin-top:23px;max-width:32em;font-size:clamp(15px,2vw,20px);line-height:1.8;font-weight:500;text-wrap:pretty}
+  .hero-foot{border-top:1px solid #ffffff78;padding-top:14px}
+  .reading{padding:100px var(--pad) 110px;background:var(--paper)}
+  .section-cap{border-bottom:1px solid #7c8a82;padding-bottom:13px;letter-spacing:.035em}
+  .editorial{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,8vw,140px);padding-top:58px}
+  h2{font-size:clamp(42px,6.5vw,94px);line-height:1.13;letter-spacing:-.04em;font-weight:580}
+  .copy{font-size:16px;line-height:2.05;max-width:33em}
+  .copy p+p{margin-top:21px}
+  .quote{margin:65px 0 0;border-top:1px solid #7c8a82;padding-top:24px;font:italic clamp(30px,5.8vw,77px)/1.12 Georgia,serif;letter-spacing:-.025em}
+  .mixed{position:relative;display:grid;grid-template-columns:1.2fr 1fr;min-height:720px;background:#1a3431;color:#eaf0de}
+  .mixed figure{position:relative;margin:0;min-height:460px}
+  .mixed article{padding:64px clamp(26px,5vw,80px) 242px;align-self:start}
+  .mixed h2{font-size:clamp(38px,5vw,74px);margin:30px 0 25px}
+  .mixed .section-cap{border-color:#9bb2a7}
+  .lab{padding:85px var(--pad) 92px;background:#dce8de}
+  .lab h2{margin:36px 0 13px;font-size:clamp(38px,5.5vw,75px)}
+  .lab p{font-size:15px;line-height:1.8}
+  .board{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:34px;border:1px solid #233d38}
+  .tile{min-height:174px;position:relative;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:26px 26px;padding:16px}
+  .tile span{font-weight:650}
+  .credits{background:#142c29;color:#eaf0de;padding:28px var(--pad) 108px;flex-wrap:wrap}
+  .credits div{display:flex;gap:16px;flex-wrap:wrap}
+  .reuse{background:#f3f2e9;padding:84px var(--pad) 96px}
+  .reuse h2{font-size:clamp(34px,6vw,76px);margin:0 0 18px}
+  .reuse-intro{max-width:60ch;line-height:1.75;margin-bottom:28px}
+  .reuse-items{border-top:1px solid #7c8a82}
+  .reuse-item{padding:19px 0;border-bottom:1px solid #7c8a82}
+  .reuse-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .reuse-head h3{margin:0;font-size:18px}
+  .copy-action{border:1px solid #526962;border-radius:9px;min-height:42px;padding:7px 13px;color:var(--ink);font:inherit;font-weight:640}
+  .copy-action:hover{background:#dce8de}
+  .reuse details{margin-top:8px}
+  .reuse summary{cursor:pointer;width:max-content;max-width:100%}
+  .reuse pre{margin:14px 0 0;background:#e4eae0;padding:16px;max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
+  .copy-status{display:block;min-height:1.6em;margin-top:12px;font-size:14px}
+  .source-link{font-size:14px}
+  .toolbar{--fg:#111;position:fixed;z-index:5;inset:0 auto auto 0;width:min(318px,calc(100vw - 24px));height:58px;color:var(--fg);border-radius:29px;box-shadow:0 7px 23px #08141350;contain:layout style;isolation:isolate}
+  .toolbar canvas,.fixed-glass canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  .toolbar:not([data-gpu]),.fixed-glass:not([data-gpu]){background:#f2f9f2ee;backdrop-filter:blur(16px);border:1px solid #fff9}
+  .fixed-glass{--fg:#111;position:absolute;isolation:isolate;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:46px;padding:0 19px;border-radius:23px;box-shadow:0 5px 18px #08141343;color:var(--fg);font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
+  a.fixed-glass:hover .glass-label{text-decoration:underline}
+  .fixed-glass svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .hero-glass{right:var(--pad);bottom:109px}
+  .photo-glass{bottom:24px;left:24px}
+  .seam-card{left:54.545%;bottom:40px;transform:translateX(-50%);width:min(418px,calc(100% - 48px));height:auto;display:block;padding:21px 25px 23px;border-radius:33px;white-space:normal}
+  .seam-card h3{margin:0 0 8px;font:normal 30px/1.12 Georgia,serif;letter-spacing:-.025em}
+  .seam-card p{font-size:14px;font-weight:550;line-height:1.55}
+  .grid-glass{top:14px;left:50%;transform:translateX(-50%);height:42px}
+  .toolbar button,.toolbar a{color:inherit;font:inherit;text-decoration:none}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;height:58px}
+  .row .caption{font-size:14px;font-weight:680;white-space:nowrap;margin-right:auto}
+  button{cursor:pointer;border:none;background:transparent;padding:0}
+  .icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%}
+  .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+  .icon:hover,.menu a:hover{background:color-mix(in srgb,currentColor 4%,transparent)}
+  .grip{touch-action:none;cursor:grab}
+  .grip:active{cursor:grabbing}
+  .menu{position:absolute;left:9px;right:9px;top:61px;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 3px 8px}
+  .menu[hidden]{display:none}
+  .menu a{border-radius:13px;padding:10px 11px;font-size:14px;font-weight:650;white-space:nowrap}
+  @media(max-width:680px){
+    .hero{padding-top:24px;min-height:max(540px,100svh)}
+    .hero-copy{margin:25px 0 74px}
+    .hero-foot{font-size:12px}
+    .reading,.lab{padding-top:65px;padding-bottom:72px}
+    .editorial,.mixed{grid-template-columns:1fr}
+    .editorial{padding-top:34px}
+    .quote{margin-top:47px}
+    .mixed figure{height:430px;min-height:0}
+    .mixed article{padding:125px var(--pad) 53px}
+    .photo-glass{bottom:106px}
+    .seam-card{left:50%;top:350px;bottom:auto;padding:18px 21px 20px}
+    .seam-card h3{font-size:25px}
+    .tile{min-height:140px}
+  }
+</style>
+<body>
+<main>
+  <section id="photo" class="hero" data-fill>
+    <img data-picture src="__HERO__" alt="Autumn trees and a mountain ridge reflected in a lake">
+    <div class="veil" data-veil aria-hidden="true"></div>
+    <header class="mast"><strong data-text>Floating Light</strong><a data-text href="#reuse">Copy prompt &amp; code</a></header>
+    <div class="hero-copy">
+      <h1 data-text>Floating Light</h1>
+      <p data-text>A study in liquid glass. Scroll or drag the toolbar to see how it bends photos, text, and the line between light and dark.</p>
+    </div>
+    <a href="#reading" class="fixed-glass hero-glass">
+      <canvas aria-hidden="true"></canvas><span class="glass-label">Read the story</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>
+    </a>
+    <div class="hero-foot"><span data-text>Lake Braies, Italian Dolomites</span></div>
+  </section>
+  <section id="reading" class="reading" data-fill>
+    <div class="section-cap" data-rule><span data-text>Lakeside notes</span><span data-text>Text backdrop</span></div>
+    <div class="editorial">
+      <h2 data-text>Still water,<br>shifting light.</h2>
+      <div class="copy">
+        <p data-text>The valley is still in shadow when the first light reaches the lake. A limestone ridge rises against the pale sky, and trees trace the foot of the mountain. The water is still enough to make out the snowline and individual treetops in its reflection.</p>
+        <p data-text>Farther along the trail, the shallows turn from pale green to deep blue. Stones, branches, and sky meet in the same stretch of water. When the wind picks up, ripples break the reflections nearest the shore before spreading across the lake.</p>
+        <p data-text>Position the toolbar over this paragraph and scroll slowly. The letters below bend at the rim while the text on the glass stays sharp.</p>
+      </div>
+    </div>
+    <p class="quote" data-rule data-text>Where the light bends.</p>
+  </section>
+  <section id="shore" class="mixed" data-fill>
+    <figure>
+      <img data-picture src="__SHORE__" alt="A lakeside cabin and dark woodland reflected in the water">
+      <a href="https://unsplash.com/photos/zAjdgNXsMeg" class="fixed-glass photo-glass">
+        <canvas aria-hidden="true"></canvas><span class="glass-label">Photo by Luca Bravo</span>
+      </a>
+    </figure>
+    <article>
+      <div class="section-cap" data-rule><span data-text>Along the shore</span><span data-text>Photo and text</span></div>
+      <h2 data-text>Two backdrops,<br>one pane.</h2>
+      <div class="copy">
+        <p data-text>Drag the toolbar across the seam. Dark woods and water sit on one side, a flat color on the other. As the glass passes over this paragraph, the rim bends the strokes beneath it.</p>
+      </div>
+    </article>
+    <aside class="fixed-glass seam-card" aria-labelledby="seam-title">
+      <canvas aria-hidden="true"></canvas>
+      <h3 id="seam-title" class="glass-label">Across the seam</h3>
+      <p class="glass-label">Part of this pane sits over the lake, and part over the text panel. Look for the detail refracted at the rim, then follow each line of text across the join.</p>
+    </aside>
+  </section>
+  <section id="contrast" class="lab" data-fill>
+    <div class="section-cap" data-rule><span data-text>Contrast test</span><span data-text>Light, color, and grid</span></div>
+    <h2 data-text>Stop at the seam.</h2>
+    <p data-text>Drag the dotted handle, or focus it and use the arrow keys. Watch the grid bend at the rim as the label crosses from one color to another.</p>
+    <div class="board">
+      <div class="tile" style="background-color:#fcfcf8;--grid:#23232330" data-fill data-grid><span data-text>Light</span></div>
+      <div class="tile" style="background-color:#12151d;--grid:#ffffff46;color:white" data-fill data-grid><span data-text>Dark</span></div>
+      <div class="tile" style="background-color:#f1cf36;--grid:#30301a3d" data-fill data-grid><span data-text>Warm</span></div>
+      <div class="tile" style="background-color:#3832d6;--grid:#ffffff50;color:white" data-fill data-grid><span data-text>Cool</span></div>
+      <div class="fixed-glass grid-glass">
+        <canvas aria-hidden="true"></canvas><span class="glass-label">Light / Dark</span>
+      </div>
+    </div>
+  </section>
+  <section class="reuse" id="reuse" data-fill>
+    <h2 data-text>Make it yours.</h2>
+    <p class="reuse-intro" data-text>Copy the prompt to brief a coding assistant, or copy a runnable HTML example with the same shader. Save the example as an HTML file and open it in your browser.</p>
+    <div class="reuse-items">
+      <div class="reuse-item">
+        <div class="reuse-head"><h3 data-text>Prompt</h3><button type="button" class="copy-action" data-copy="prompt" data-text>Copy prompt</button></div>
+        <details><summary data-text>View prompt</summary><pre id="preview-prompt" tabindex="0"></pre></details>
+      </div>
+      <div class="reuse-item">
+        <div class="reuse-head"><h3 data-text>Standalone HTML</h3><button type="button" class="copy-action" data-copy="starter" data-text>Copy code</button></div>
+        <details><summary data-text>View HTML source</summary><pre id="preview-starter" tabindex="0"></pre></details>
+      </div>
+    </div>
+    <output class="copy-status" id="copy-status" role="status"></output>
+    <a class="source-link" href="https://github.com/Windrise1225/floating-light" data-text>Source on GitHub</a>
+  </section>
+</main>
+<footer class="credits" data-fill>
+  <span data-text>Floating Light — A Liquid Glass Study</span>
+  <div><a data-text href="https://unsplash.com/photos/pWLwpVAYnB8">Photo by Francesco Ungaro</a><a data-text href="https://unsplash.com/photos/zAjdgNXsMeg">Photo by Luca Bravo</a></div>
+</footer>
+<nav class="toolbar" aria-label="Floating Light toolbar">
+  <canvas aria-hidden="true"></canvas>
+  <div class="row">
+    <button class="icon grip" aria-label="Move the toolbar with the arrow keys" title="Drag or use the arrow keys">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></svg>
+    </button>
+    <span class="caption" data-protect>Floating Light</span>
+    <button class="icon toggle" aria-label="Open chapter menu" aria-expanded="false" aria-controls="glass-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg>
+    </button>
+  </div>
+  <div id="glass-menu" class="menu" hidden>
+    <a href="#photo"><span data-protect>Photography</span></a>
+    <a href="#reading"><span data-protect>Lakeside notes</span></a>
+    <a href="#shore"><span data-protect>Photo and text</span></a>
+    <a href="#contrast"><span data-protect>Contrast test</span></a>
+  </div>
+</nav>
+<script>
+__SCRIPT__
+</script>
+<script>
+__SHARE__
+</script>
+</body>
+</html>
