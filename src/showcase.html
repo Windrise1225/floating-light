@@ -49,6 +49,10 @@
   .reuse-item{padding:19px 0;border-bottom:1px solid #7c8a82}
   .reuse-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .reuse-head h3{margin:0;font-size:18px}
+  .reuse-component{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px clamp(20px,5vw,68px);align-items:start}
+  .integration h4{margin:0 0 6px;font-size:14px}
+  .integration p,.component-notes{font-size:14px;line-height:1.6}
+  .component-notes{margin-top:8px;max-width:42ch}
   .copy-action{border:1px solid #526962;border-radius:9px;min-height:42px;padding:7px 13px;color:var(--ink);font:inherit;font-weight:640}
   .copy-action:hover{background:#dce8de}
   .reuse details{margin-top:8px}
@@ -86,6 +90,7 @@
     .hero-foot{font-size:12px}
     .reading,.lab{padding-top:65px;padding-bottom:72px}
     .editorial,.mixed{grid-template-columns:1fr}
+    .reuse-component{grid-template-columns:1fr}
     .editorial{padding-top:34px}
     .quote{margin-top:47px}
     .mixed figure{height:430px;min-height:0}
@@ -160,7 +165,7 @@
   </section>
   <section class="reuse" id="reuse" data-fill>
     <h2 data-text>Make it yours.</h2>
-    <p class="reuse-intro" data-text>Copy the prompt to brief a coding assistant, or copy a runnable HTML example with the same shader. Save the example as an HTML file and open it in your browser.</p>
+    <p class="reuse-intro" data-text>Copy the prompt, try the standalone demo, or add just the glass component to an existing page.</p>
     <div class="reuse-items">
       <div class="reuse-item">
         <div class="reuse-head"><h3 data-text>Prompt</h3><button type="button" class="copy-action" data-copy="prompt" data-text>Copy prompt</button></div>
@@ -169,6 +174,18 @@
       <div class="reuse-item">
         <div class="reuse-head"><h3 data-text>Standalone HTML</h3><button type="button" class="copy-action" data-copy="starter" data-text>Copy code</button></div>
         <details><summary data-text>View HTML source</summary><pre id="preview-starter" tabindex="0"></pre></details>
+      </div>
+      <div class="reuse-item reuse-component" id="component">
+        <div>
+          <div class="reuse-head"><h3 data-text>Web component</h3><button type="button" class="copy-action" data-copy="component" data-text>Copy component</button></div>
+          <p class="component-notes" data-text>Use a same-origin image or canvas for live refraction. With a regular page background or WebGL2 off, the component uses a frosted surface.</p>
+          <details><summary data-text>View component source</summary><pre id="preview-component" tabindex="0"></pre></details>
+        </div>
+        <div class="integration">
+          <h4 data-text>Minimal integration</h4>
+          <p data-text>Paste the copied script once, then add this markup. The backdrop value is the image ID.</p>
+          <pre id="component-example" tabindex="0"></pre>
+        </div>
       </div>
     </div>
     <output class="copy-status" id="copy-status" role="status"></output>
@@ -197,11 +214,6 @@
     <a href="#contrast"><span data-protect>Contrast test</span></a>
   </div>
 </nav>
-<script>
-__SCRIPT__
-</script>
-<script>
-__SHARE__
-</script>
+__BUNDLE__
 </body>
 </html>
